@@ -1,2 +1,0 @@
-## parent (application of inheritance)
-
