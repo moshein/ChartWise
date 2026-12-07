@@ -1,2 +1,5 @@
-## it lists python packages need to be installed for our library to work
-## sample: need daw mag install matplotlib (since it's one of our dependencies)
+# Runtime dependencies of chartwise (kept in sync with pyproject.toml).
+# Install them with:  pip install -r requirements.txt
+matplotlib>=3.7
+numpy>=1.24
+pandas>=2.0
