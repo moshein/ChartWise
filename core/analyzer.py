@@ -1,5 +1,7 @@
 import pandas as pd
 
+##from analyzer import DataAnalyzer
+
 from ..utils import (
     validate_dataframe,
     is_numeric,
@@ -16,6 +18,8 @@ class DataAnalyzer:
 
     def __init__(self, data):
         self.data = data
+
+    ## suggestion: (self, data: DataAnalyzer())
 
     def is_binary(self, column):
         if column.nunique() == 2:
