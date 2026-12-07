@@ -2,6 +2,7 @@
 
 import pandas as pd
 
+from ..exceptions import InvalidDataError
 from ._resources import read_bundled_csv
 
 _FILES = {
@@ -129,7 +130,7 @@ def load_student(subject="math"):
 
     Raises
     ------
-    ValueError
+    InvalidDataError
         If ``subject`` is not ``"math"`` or ``"portuguese"``.
 
     Notes
@@ -146,7 +147,7 @@ def load_student(subject="math"):
     (395, 33)
     """
     if subject not in _FILES:
-        raise ValueError(
+        raise InvalidDataError(
             f"subject must be one of {sorted(_FILES)}, got {subject!r}."
         )
 

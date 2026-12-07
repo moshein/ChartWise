@@ -1,5 +1,8 @@
 # Authors: Adrian P. Sawanga & Aljean Mae T. Galarpe
-import check_not_empty, check_numbers, check_same_length
+import matplotlib.pyplot as plt
+
+from ..utils import check_not_empty, check_numbers, check_same_length
+from .base import BasePlot
 
 
 class TrendLine:
@@ -22,15 +25,17 @@ class TrendLine:
         return "y = " + str(round(self.slope, 2)) + "x + " + str(round(self.intercept, 2))
 
 
-class ScatterPlot(BaseChart):  # inheritance: ScatterPlot is a BaseChart
+class ScatterPlot(BasePlot):  # inheritance: ScatterPlot is a BasePlot
     def __init__(self, x, y, title="Scatter Plot", xlabel="x", ylabel="y"):
-        super().__init__(title, xlabel, ylabel)
         # check the data first
         check_not_empty(x, "x")
         check_not_empty(y, "y")
         check_numbers(x, "x")
         check_numbers(y, "y")
         check_same_length(x, y)
+        super().__init__(list(zip(x, y)), title)
+        self._x_label = xlabel
+        self._y_label = ylabel
         self._x = x
         self._y = y
         # composition: a ScatterPlot HAS a TrendLine
@@ -50,8 +55,8 @@ class ScatterPlot(BaseChart):  # inheritance: ScatterPlot is a BaseChart
         mean_x = sum(self._x) / n
         mean_y = sum(self._y) / n
         top = sum((self._x[i] - mean_x) * (self._y[i] - mean_y) for i in range(n))
-        bx = sum((v - mean_x) * 2 for v in self._x) * 0.5
-        by = sum((v - mean_y) * 2 for v in self._y) * 0.5
+        bx = sum((v - mean_x) ** 2 for v in self._x) ** 0.5
+        by = sum((v - mean_y) ** 2 for v in self._y) ** 0.5
         if bx == 0 or by == 0:
             return 0
         return top / (bx * by)
@@ -75,7 +80,7 @@ class ScatterPlot(BaseChart):  # inheritance: ScatterPlot is a BaseChart
         """Return points that are very far from the average of y."""
         n = len(self._y)
         mean_y = sum(self._y) / n
-        std_y = (sum((v - mean_y) * 2 for v in self._y) / n) * 0.5
+        std_y = (sum((v - mean_y) ** 2 for v in self._y) / n) ** 0.5
         outliers = []
         for i in range(n):
             if std_y != 0 and abs(self._y[i] - mean_y) > 2 * std_y:
@@ -97,10 +102,19 @@ class ScatterPlot(BaseChart):  # inheritance: ScatterPlot is a BaseChart
                 plt.scatter(ox, oy, s=200, facecolors="none", edgecolors="orange")
 
         plt.title(self._title)
-        plt.xlabel(self._xlabel)
-        plt.ylabel(self._ylabel)
+        plt.xlabel(self._x_label)
+        plt.ylabel(self._y_label)
         plt.legend()
         plt.grid(True)
+
+    def display(self, show_trendline=True, show_outliers=True):
+        self.draw(show_trendline, show_outliers)
+        plt.show()
+
+    def save(self, filename="scatter_plot.png", show_trendline=True, show_outliers=True):
+        self.draw(show_trendline, show_outliers)
+        plt.savefig(filename)
+        plt.close()
 
     # ----- dunder methods -----
     def __len__(self):

@@ -1,4 +1,6 @@
 """
+Custom exceptions raised by chartwise.
+
 Every error that chartwise raises on purpose is a subclass of
 :class:`ChartwiseError`, so a user can catch all of them at once::
 
@@ -13,6 +15,16 @@ Each exception also stores extra details about what went wrong, available
 through read-only properties (for example ``error.missing_columns`` or
 ``error.parameter``), and can carry a ``hint`` telling the user how to fix it.
 
+The hierarchy is::
+
+    Exception
+    └── ChartwiseError
+        ├── InvalidDataError        (also a ValueError)
+        │   └── InvalidChartDataError
+        ├── InvalidChartError
+        │   └── InvalidChartDataError
+        ├── InvalidColumnError
+        └── DataCleaningError
 """
 
 from difflib import get_close_matches

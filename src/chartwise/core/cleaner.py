@@ -3,7 +3,7 @@
 import pandas as pd
 
 from ..exceptions import DataCleaningError, InvalidDataError
-from ...utils import validate_dataframe
+from ..utils import validate_dataframe
 
 
 class DataCleaner:

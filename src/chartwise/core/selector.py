@@ -1,4 +1,4 @@
-from ...utils import validate_columns
+from ..utils import validate_columns
 from ..exceptions import (
     InvalidChartError,
     InvalidColumnError
@@ -10,7 +10,7 @@ class ChartSelector:
     For manual selection: It verifies user's requested chart
     '''
 
-    def __init(self, analyzer):
+    def __init__(self, analyzer):
         self.analyzer = analyzer
 
     def select_comparison_charts(self, x=None, y=None):
