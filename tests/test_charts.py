@@ -3,7 +3,7 @@ matplotlib.use("Agg")  # no popup window while testing
 
 import pytest
 from data_visualization_library import ScatterPlot
-from exceptions import InvalidChartDataError
+from src.exceptions import InvalidChartDataError
 
 
 def test_correlation_positive():

@@ -1,5 +1,5 @@
 import matplotlib.pyplot as plt
-from base import BasePlot
+from src.charts.base import BasePlot
 
 
 class Bar(BasePlot):

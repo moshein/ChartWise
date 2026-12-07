@@ -2,7 +2,7 @@ import pandas as pd
 
 ##from analyzer import DataAnalyzer
 
-from ..utils import (
+from ...utils import (
     validate_dataframe,
     is_numeric,
     is_categorical,
@@ -45,10 +45,10 @@ class DataAnalyzer:
         ''' Identifies the column types whether if it's continuous, binary, or categorical'''
 
         column_types = {}
-
+        
         for column_name in self.data.columns:
 
-             column = self.data[column_name]
+            column = self.data[column_name]
 
             if self.is_binary(column):
                 column_types[column_name] = "binary"

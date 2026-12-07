@@ -8,7 +8,7 @@
 ## MAIN PURPOSE: handle all errors in the library (not just raise errors)
 ## use try-except function hekhek (not sure askdjfh)
 
-from .exceptions import InvalidColumnError
+from .src.exceptions import InvalidColumnError
 import pandas as pd
 
 
