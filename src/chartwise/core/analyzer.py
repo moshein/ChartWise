@@ -2,7 +2,7 @@ import pandas as pd
 
 ##from analyzer import DataAnalyzer
 
-from ...utils import (
+from ..utils import (
     validate_dataframe,
     is_numeric,
     is_categorical,
@@ -86,7 +86,7 @@ class DataAnalyzer:
 
             summary[column_name] = {
                 "type": column_types[column_name],
-                "dtype": str(column.type),
+                "dtype": str(column.dtype),
                 "unique_count": column.nunique(),
                 "missing_count": column.isna().sum()
             }

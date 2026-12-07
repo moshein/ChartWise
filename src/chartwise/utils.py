@@ -8,7 +8,7 @@
 ## MAIN PURPOSE: handle all errors in the library (not just raise errors)
 ## use try-except function hekhek (not sure askdjfh)
 
-from .src.exceptions import InvalidColumnError
+from .exceptions import InvalidChartDataError, InvalidColumnError
 import pandas as pd
 
 
@@ -38,9 +38,7 @@ def validate_columns(data, columns):
             missing_columns.append(column)
 
     if missing_columns:
-        raise InvalidColumnError(
-            f"Column(s) not found: {missing_columns}"
-        )
+        raise InvalidColumnError(missing_columns, available_columns=data.columns)
 
     return True
 
@@ -102,3 +100,36 @@ def get_complete_cases(data, columns):
         columns = [columns]
 
     return data.dropna(subset=columns).copy()
+
+
+def check_not_empty(values, name="data"):
+    """
+    Raise InvalidChartDataError if a sequence of chart values is empty.
+    """
+    if values is None or len(values) == 0:
+        raise InvalidChartDataError(f"'{name}' must not be empty.", parameter=name)
+
+
+def check_numbers(values, name="data"):
+    """
+    Raise InvalidChartDataError if any value is not a real number.
+    """
+    for value in values:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise InvalidChartDataError(
+                f"'{name}' must contain only numbers.",
+                parameter=name,
+                hint=f"Found {value!r} of type {type(value).__name__}.",
+            )
+
+
+def check_same_length(x, y):
+    """
+    Raise InvalidChartDataError if x and y differ in length.
+    """
+    if len(x) != len(y):
+        raise InvalidChartDataError(
+            "'x' and 'y' must have the same length.",
+            parameter="y",
+            hint=f"x has {len(x)} values but y has {len(y)}.",
+        )

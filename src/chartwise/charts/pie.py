@@ -1,5 +1,5 @@
 import matplotlib.pyplot as plt
-from src.charts.base import BasePlot
+from .base import BasePlot
 
 
 class Pie(BasePlot):

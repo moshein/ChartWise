@@ -1,19 +1,21 @@
 import matplotlib.pyplot as plt
-from src.charts.base import BasePlot
+from .base import BasePlot
 
 
-class Bar(BasePlot):
+class Histogram(BasePlot):
 
-    def __init__(self, data, title="Bar Chart"):
+    def __init__(self, data, title="Histogram"):
         super().__init__(data, title)
+        self._bins = 10
+
+    def configure_bins(self, bins=10):
+        self._bins = bins
 
     def plot(self):
-        labels = list(self._data.keys())
-        values = list(self._data.values())
-
         fig, ax = plt.subplots()
 
-        ax.bar(labels, values)
+        ax.hist(self._data, bins=self._bins)
+
         ax.set_title(self._title)
         ax.set_xlabel(self._x_label)
         ax.set_ylabel(self._y_label)
@@ -25,7 +27,7 @@ class Bar(BasePlot):
         fig, ax = self.plot()
         plt.show()
 
-    def save(self, filename="bar_chart.png"):
+    def save(self, filename="histogram.png"):
         fig, ax = self.plot()
         fig.savefig(filename)
         plt.close(fig)

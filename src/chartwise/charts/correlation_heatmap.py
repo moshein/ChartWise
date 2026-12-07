@@ -11,7 +11,7 @@ class CorrHeatmap(BasePlot):
     def __init__(self, data, title="Untitled Chart"):
         super().__init__(data, title)
 
-    def __repr__(selfp):
+    def __repr__(self):
         return super().__repr__()
 
     def __len__(self):
@@ -55,7 +55,7 @@ class CorrHeatmap(BasePlot):
 
         plt.tight_layout()
 
-        plt.show
+        plt.show()
 
 
 

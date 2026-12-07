@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chartwise"
+dynamic = ["version"]
+description = "An object-oriented data visualization library built on pandas and matplotlib."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+    { name = "Gevi P. Canoy" },
+    { name = "Aljean Mae T. Galarpe" },
+    { name = "Oshein P. Montimor" },
+    { name = "Adrian P. Sawanga" },
+    { name = "Nehemiah Timothy B. Villaren" },
+]
+keywords = ["data visualization", "charts", "matplotlib", "pandas", "eda"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = [
+    "matplotlib>=3.7",
+    "numpy>=1.24",
+    "pandas>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "build>=1.2",
+    "twine>=5",
+]
+
+[project.urls]
+Homepage = "https://github.com/moshein/data_visualization_library"
+Repository = "https://github.com/moshein/data_visualization_library"
+Issues = "https://github.com/moshein/data_visualization_library/issues"
+
+[tool.setuptools.dynamic]
+version = { attr = "chartwise.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+chartwise = ["py.typed", "datasets/data/*.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
