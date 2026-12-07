@@ -1,4 +1,4 @@
-from ..utils import validate_columns
+from ...utils import validate_columns
 from ..exceptions import (
     InvalidChartError,
     InvalidColumnError
