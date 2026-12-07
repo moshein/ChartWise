@@ -1,4 +1,4 @@
-# chartwise - Data Visualization Library  
+# ChartWise - Data Visualization Library  
 
 **DS212 – Object-Oriented Programming**  
 **Final Project**  
