@@ -1,17 +1,32 @@
-import matplotlib.pyplot as plt
+from ..exceptions import InvalidChartDataError
+from ..utils import check_mapping
 from .base import BasePlot
 
 
 class Pie(BasePlot):
+    """
+    Pie chart of label -> value pairs, used for showing parts of a whole.
+
+    Parameters
+    ----------
+    data : dict
+        Label -> non-negative number, e.g. ``{"male": 168, "female": 165}``.
+    title : str, default "Pie Chart"
+    """
 
     def __init__(self, data, title="Pie Chart"):
-        super().__init__(data, title)
+        check_mapping(data, "data", allow_negative=False)
+        if sum(data.values()) == 0:
+            raise InvalidChartDataError(
+                "A pie chart needs at least one value above zero.", parameter="data", chart="Pie"
+            )
+        super().__init__(dict(data), title)
 
-    def plot(self):
-        labels = list(self._data.keys())
+    def plot(self, ax=None):
+        labels = [str(label) for label in self._data.keys()]
         values = list(self._data.values())
 
-        fig, ax = plt.subplots()
+        fig, ax = self._get_axes(ax)
 
         ax.pie(
             values,
@@ -19,18 +34,11 @@ class Pie(BasePlot):
             autopct="%1.1f%%",
             startangle=90
         )
-
-        ax.set_title(self._title)
         ax.axis("equal")
 
-        plt.tight_layout()
+        self._finish(ax)
+        fig.tight_layout()
         return fig, ax
 
-    def display(self):
-        fig, ax = self.plot()
-        plt.show()
-
     def save(self, filename="pie_chart.png"):
-        fig, ax = self.plot()
-        fig.savefig(filename)
-        plt.close(fig)
+        return super().save(filename)
