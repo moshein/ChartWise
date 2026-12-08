@@ -8,8 +8,11 @@
 ## MAIN PURPOSE: handle all errors in the library (not just raise errors)
 ## use try-except function hekhek (not sure askdjfh)
 
-from .exceptions import InvalidChartDataError, InvalidColumnError
+from numbers import Real
+
 import pandas as pd
+
+from .exceptions import InvalidChartDataError, InvalidColumnError, InvalidDataError
 
 
 def validate_dataframe(data):
@@ -17,10 +20,13 @@ def validate_dataframe(data):
     Checks whether the input is a valid pandas DataFrame.
     """
     if not isinstance(data, pd.DataFrame):
-        raise TypeError("Input must be a pandas DataFrame.")
+        raise InvalidDataError(
+            "Input must be a pandas DataFrame.",
+            hint=f"Got {type(data).__name__}. Try pandas.DataFrame(your_data).",
+        )
 
     if data.empty:
-        raise ValueError("The provided dataset is empty.")
+        raise InvalidDataError("The provided dataset is empty.")
 
     return True
 
@@ -115,7 +121,7 @@ def check_numbers(values, name="data"):
     Raise InvalidChartDataError if any value is not a real number.
     """
     for value in values:
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
+        if isinstance(value, bool) or not isinstance(value, Real):
             raise InvalidChartDataError(
                 f"'{name}' must contain only numbers.",
                 parameter=name,
@@ -133,3 +139,21 @@ def check_same_length(x, y):
             parameter="y",
             hint=f"x has {len(x)} values but y has {len(y)}.",
         )
+
+
+def check_mapping(data, name="data", allow_negative=True):
+    """
+    Raise InvalidChartDataError unless ``data`` is a non-empty mapping of
+    label -> number (used by bar and pie charts).
+    """
+    if not hasattr(data, "items"):
+        raise InvalidChartDataError(
+            f"'{name}' must be a dict of label -> number.",
+            parameter=name,
+            hint="For example {'cats': 3, 'dogs': 5}, or series.value_counts().to_dict().",
+        )
+    check_not_empty(data, name)
+    values = list(data.values())
+    check_numbers(values, name)
+    if not allow_negative and any(value < 0 for value in values):
+        raise InvalidChartDataError(f"'{name}' must not contain negative values.", parameter=name)
