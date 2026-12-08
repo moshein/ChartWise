@@ -22,11 +22,15 @@ class TrendLine:
         return self.slope * x_value + self.intercept
 
     def __repr__(self):
-        return "y = " + str(round(self.slope, 2)) + "x + " + str(round(self.intercept, 2))
+        sign = "-" if self.intercept < 0 else "+"
+        return "y = " + str(round(self.slope, 2)) + "x " + sign + " " + str(abs(round(self.intercept, 2)))
 
 
 class ScatterPlot(BasePlot):  # inheritance: ScatterPlot is a BasePlot
     def __init__(self, x, y, title="Scatter Plot", xlabel="x", ylabel="y"):
+        # accept lists, tuples, numpy arrays or pandas columns
+        x = list(x) if x is not None else []
+        y = list(y) if y is not None else []
         # check the data first
         check_not_empty(x, "x")
         check_not_empty(y, "y")
@@ -87,34 +91,42 @@ class ScatterPlot(BasePlot):  # inheritance: ScatterPlot is a BasePlot
                 outliers.append((self._x[i], self._y[i]))
         return outliers
 
-    # ----- drawing (overrides BaseChart.draw) -----
-    def draw(self, show_trendline=True, show_outliers=True):
-        plt.figure()
-        plt.scatter(self._x, self._y, color="blue", label="data")
+    # ----- drawing (overrides BasePlot.plot) -----
+    def plot(self, ax=None, show_trendline=True, show_outliers=True):
+        fig, ax = self._get_axes(ax)
+        ax.scatter(self._x, self._y, color="tab:blue", alpha=0.7, label="data")
 
         if show_trendline:
             x_ends = [min(self._x), max(self._x)]
             y_ends = [self._trend.predict(v) for v in x_ends]
-            plt.plot(x_ends, y_ends, "r--", label="trend: " + str(self._trend))
+            ax.plot(x_ends, y_ends, "r--", label="trend: " + str(self._trend))
 
         if show_outliers:
-            for (ox, oy) in self.find_outliers():
-                plt.scatter(ox, oy, s=200, facecolors="none", edgecolors="orange")
+            outliers = self.find_outliers()
+            if outliers:
+                ax.scatter(
+                    [ox for ox, _ in outliers], [oy for _, oy in outliers],
+                    s=200, facecolors="none", edgecolors="orange", label="outliers",
+                )
 
-        plt.title(self._title)
-        plt.xlabel(self._x_label)
-        plt.ylabel(self._y_label)
-        plt.legend()
-        plt.grid(True)
+        self._finish(ax)
+        ax.legend(fontsize=8)
+        ax.grid(True)
+        fig.tight_layout()
+        return fig, ax
+
+    def draw(self, show_trendline=True, show_outliers=True):
+        return self.plot(None, show_trendline, show_outliers)
 
     def display(self, show_trendline=True, show_outliers=True):
-        self.draw(show_trendline, show_outliers)
+        self.plot(None, show_trendline, show_outliers)
         plt.show()
 
     def save(self, filename="scatter_plot.png", show_trendline=True, show_outliers=True):
-        self.draw(show_trendline, show_outliers)
-        plt.savefig(filename)
-        plt.close()
+        fig, _ = self.plot(None, show_trendline, show_outliers)
+        fig.savefig(filename, bbox_inches="tight")
+        plt.close(fig)
+        return filename
 
     # ----- dunder methods -----
     def __len__(self):
@@ -124,4 +136,8 @@ class ScatterPlot(BasePlot):  # inheritance: ScatterPlot is a BasePlot
         return "ScatterPlot(points=" + str(len(self)) + ", title=" + self._title + ")"
 
     def __eq__(self, other):
+        if not isinstance(other, ScatterPlot):
+            return NotImplemented
         return self._x == other._x and self._y == other._y
+
+    __hash__ = None

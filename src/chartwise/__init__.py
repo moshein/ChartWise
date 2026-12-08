@@ -2,7 +2,8 @@
 
 __version__ = "0.1.0"
 
-from .charts import Bar, BasePlot, CorrHeatmap, Histogram, Pie, ScatterPlot, TrendLine
+from .charts import Bar, BasePlot, Boxplot, CorrHeatmap, Histogram, Pie, ScatterPlot, TrendLine
+from .core import ChartManager, ChartSelector, DataAnalyzer, DataCleaner, WorkflowEngine
 from .exceptions import (
     ChartwiseError,
     DataCleaningError,
@@ -17,8 +18,13 @@ from .explorer import Explorer
 __all__ = [
     "Bar",
     "BasePlot",
+    "Boxplot",
+    "ChartManager",
+    "ChartSelector",
     "ChartwiseError",
     "CorrHeatmap",
+    "DataAnalyzer",
+    "DataCleaner",
     "DataCleaningError",
     "Explorer",
     "Histogram",
@@ -30,5 +36,6 @@ __all__ = [
     "ScatterPlot",
     "TrendLine",
     "VizliteError",
+    "WorkflowEngine",
     "__version__",
 ]
