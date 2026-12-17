@@ -7,15 +7,15 @@ data each column holds, and draws the charts that fit it — or build each
 chart yourself for full control.
 
 **DS212 – Object-Oriented Programming** · **Final Project** · **2nd Year – DS2B**
-**Version:** 0.1.0 · **Language:** Python 3.10+ · **License:** MIT
+**Version:** 0.2.0 · **Language:** Python 3.10+ · **License:** MIT
 
 ## Team Members
 
 | Member | Module(s) |
 |---|---|
-| Gevi P. Canoy | Core workflow (`DataAnalyzer`, `WorkflowEngine`), documentation |
+| Gevi P. Canoy | `Exceptions`, documentation |
 | Aljean Mae T. Galarpe | `ScatterPlot`, `TrendLine` |
-| Oshein P. Montimor | `CorrHeatmap` |
+| Oshein P. Montimor | Core workflow, `CorrHeatmap` |
 | Adrian P. Sawanga | `ScatterPlot`, `TrendLine` |
 | Nehemiah Timothy B. Villaren | `Supporting charts` / `core modules` |
 
@@ -31,14 +31,13 @@ from chartwise.datasets import load_penguins
 
 explorer = Explorer(load_penguins())
 
-explorer.compare(x="species", y="body_mass_g")   # bar chart + box plot
-explorer.proportion(x="island")                  # pie chart
+explorer.compare()   # bar chart + box plot
+explorer.proportion()                  # pie chart
 explorer.relationships()                         # correlation heatmap + scatter plots
-explorer.distribution(x="body_mass_g")           # histogram
+explorer.distribution()           # histogram
 explorer.explore()                               # everything the data supports
 ```
 
-![Comparison charts](docs/images/compare.png)
 
 See **[DOCS.md](DOCS.md)** for the full API reference, or `examples/demo.ipynb`
 for a runnable walkthrough.
@@ -62,9 +61,9 @@ ChartWise/
 │   │   ├── scatterplot.py   # ScatterPlot, TrendLine
 │   │   └── correlation_heatmap.py  # CorrHeatmap
 │   ├── core/
-│   │   ├── cleaner.py       # DataCleaner
 │   │   ├── analyzer.py      # DataAnalyzer
 │   │   ├── selector.py      # ChartSelector
+│   │   ├── configuration_gen.py       # ConfigurationGenerator
 │   │   ├── manager.py       # ChartManager
 │   │   └── workflow.py      # WorkflowEngine
 │   └── datasets/
@@ -73,7 +72,7 @@ ChartWise/
 │       ├── student.py       # load_student()
 │       └── data/            # bundled CSVs
 │
-├── tests/                   # pytest unit tests, one file per module
+├── tests/                   # pytest unit tests, one file per feature
 ├── examples/demo.ipynb      # runnable usage walkthrough
 ├── scripts/make_sales_dataset.py
 ├── docs/images/             # charts referenced in README.md / DOCS.md
