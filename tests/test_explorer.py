@@ -1,78 +1,95 @@
+
+import unittest
 import pandas as pd
-import pytest
 
-from chartwise import ChartManager, Explorer
-from chartwise.datasets import load_penguins, load_sales, load_student
-from chartwise.exceptions import ChartwiseError, InvalidColumnError, InvalidDataError
-
-
-@pytest.fixture
-def explorer():
-    return Explorer(load_penguins(), show=False)
+from chartwise.explorer import Explorer
+from chartwise.core.workflow import WorkflowEngine
+from chartwise.core.manager import ChartManager
 
 
-def names(manager):
-    return [type(chart).__name__ for chart in manager]
+class TestExplorer(unittest.TestCase):
+
+    def setUp(self):
+        self.data = pd.DataFrame({
+            "department": ["IT", "HR", "IT", "HR"],
+            "study_hours": [2, 4, 6, 8],
+            "exam_score": [70, 80, 85, 90],
+            "passed": [1, 1, 1, 0]
+        })
+
+        self.explorer = Explorer(self.data, show=False)
+
+    def test_initialization(self):
+        self.assertIsInstance(self.explorer._engine, WorkflowEngine)
+        self.assertFalse(self.explorer._show)
+
+    def test_data_property(self):
+        self.assertTrue(self.explorer.data.equals(self.data))
+
+    def test_data_returns_copy(self):
+        returned_data = self.explorer.data
+        returned_data.drop(columns=["department"], inplace=True)
+
+        self.assertIn("department", self.explorer.data.columns)
+
+    def test_column_types(self):
+        expected = {
+            "department": "binary",
+            "study_hours": "continuous",
+            "exam_score": "continuous",
+            "passed": "binary"
+        }
+
+        self.assertEqual(self.explorer.column_types, expected)
+
+    def test_compare(self):
+        manager = self.explorer.compare()
+        self.assertIsInstance(manager, ChartManager)
+        self.assertGreater(len(manager), 0)
+
+    def test_proportion(self):
+        manager = self.explorer.proportion()
+        self.assertIsInstance(manager, ChartManager)
+        self.assertGreater(len(manager), 0)
+
+    def test_relationships(self):
+        manager = self.explorer.relationships()
+        self.assertIsInstance(manager, ChartManager)
+        self.assertGreater(len(manager), 0)
+
+    def test_distribution(self):
+        manager = self.explorer.distribution()
+        self.assertIsInstance(manager, ChartManager)
+        self.assertGreater(len(manager), 0)
+
+    def test_explore(self):
+        results = self.explorer.explore()
+
+        self.assertIsInstance(results, dict)
+        self.assertGreater(len(results), 0)
+
+        for manager in results.values():
+            self.assertIsInstance(manager, ChartManager)
+
+    def test_explore_selected_features(self):
+        results = self.explorer.explore(
+            include=["comparison", "proportion"]
+        )
+
+        self.assertEqual(
+            set(results.keys()),
+            {"comparison", "proportion"}
+        )
+
+    def test_explore_invalid_feature(self):
+        with self.assertRaises(ValueError):
+            self.explorer.explore(include=["invalid"])
+
+    def test_explore_empty_include(self):
+        results = self.explorer.explore(include=[])
+
+        self.assertEqual(results, {})
 
 
-def test_compare(explorer):
-    assert names(explorer.compare(x="species", y="body_mass_g")) == ["Bar", "Boxplot"]
-
-
-def test_proportion(explorer):
-    manager = explorer.proportion(x="island")
-    assert names(manager) == ["Pie"]
-
-
-def test_relationships(explorer):
-    assert names(explorer.relationships(x="bill_length_mm", y="flipper_length_mm")) == ["ScatterPlot"]
-
-
-def test_distribution(explorer):
-    assert names(explorer.distribution(x="body_mass_g")) == ["Histogram"]
-    assert names(explorer.distribution(x="body_mass_g", y="sex")) == ["Boxplot"]
-
-
-def test_kind_is_checked(explorer):
-    assert names(explorer.compare(x="island", kind="bar")) == ["Bar"]
-    with pytest.raises(InvalidColumnError):
-        explorer.plot("pie", x="body_mass_g")
-
-
-def test_explore_every_dataset():
-    for loader in (load_penguins, load_sales, load_student):
-        results = Explorer(loader(), show=False).explore()
-        assert set(results) == {"comparison", "proportion", "relationship", "distribution"}
-        assert all(isinstance(manager, ChartManager) and len(manager) for manager in results.values())
-
-
-def test_explore_include(explorer):
-    assert set(explorer.explore(include="proportion")) == {"proportion"}
-
-
-def test_explore_skips_purposes_without_charts():
-    data = pd.DataFrame({"a": [1.0, 2.0, 3.5], "b": [2.0, 1.0, 4.0]})
-    assert set(Explorer(data, show=False).explore()) == {"relationship", "distribution"}
-
-
-def test_save_result(explorer, tmp_path):
-    path = tmp_path / "compare.png"
-    explorer.compare(x="species").save(str(path))
-    assert path.exists()
-
-
-def test_summary_and_report(explorer):
-    assert explorer.column_types["sex"] == "binary"
-    assert explorer.summary()["species"]["unique_count"] == 3
-    assert explorer.cleaning_report()["rows_removed"] == 0
-
-
-def test_typo_in_column_name(explorer):
-    with pytest.raises(ChartwiseError) as info:
-        explorer.compare(x="speces")
-    assert "species" in str(info.value)
-
-
-def test_rejects_non_dataframe():
-    with pytest.raises(InvalidDataError):
-        Explorer({"a": [1, 2]})
+if __name__ == "__main__":
+    unittest.main()

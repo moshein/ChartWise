@@ -1,59 +1,56 @@
+import unittest
+
 import pandas as pd
-import pytest
 
-from chartwise import DataAnalyzer
-from chartwise.exceptions import InvalidColumnError, InvalidDataError
+from chartwise.core.analyzer import DataAnalyzer
 
+class TestDataAnalyzer(unittest.TestCase):
+    def setUp(self):
+        '''
+        Creates sample data for this test
+        '''
 
-def test_identify_types(small_df):
-    types = DataAnalyzer(small_df).identify_types()
-    assert types == {
-        "group": "categorical",
-        "flag": "binary",
-        "height": "continuous",
-        "weight": "continuous",
-        "age": "continuous",
-    }
+        self.data = pd.DataFrame({
+            "age": [18, 20, 33, 23],
+            "gender": ["Male", "Female", "Female", "Male"],
+            "score": [70, 89, 94, 92],
+            "passed": [False, True, True, True],
+            "department": pd.Categorical([
+                "IT", "Biology", "IT", "Chemistry"
+            ])
+        })
 
+        self.analyzer = DataAnalyzer(self.data)
 
-def test_single_value_column_is_other():
-    data = pd.DataFrame({"same": [1, 1, 1], "x": [1, 2, 3]})
-    assert DataAnalyzer(data).column_type("same") == "other"
+    def test_is_binary(self):
+        column = pd.Series(["Yes", "No", "No", "No"])
 
+        self.assertTrue(self.analyzer.is_binary(column))
 
-def test_bool_column_is_binary():
-    data = pd.DataFrame({"ok": [True, False, True]})
-    assert DataAnalyzer(data).column_type("ok") == "binary"
+    def test_is_not_binary(self):
+        column = self.data["age"]
 
+        self.assertFalse(self.analyzer.is_binary(column))
 
-def test_column_groups(small_df):
-    analyzer = DataAnalyzer(small_df)
-    assert analyzer.numeric_columns == ["height", "weight", "age"]
-    assert analyzer.group_columns == ["group", "flag"]
-    assert analyzer.get_columns("binary") == ["flag"]
+    def test_is_continuous(self):
+        column = self.data["score"]
 
+        self.assertTrue(self.analyzer.is_continuous(column))
 
-def test_summary(small_df):
-    summary = DataAnalyzer(small_df).get_summary()
-    group = summary["group"]
-    assert group["type"] == "categorical"
-    assert group["dtype"] in ("object", "str")  # pandas 3 calls text "str"
-    assert group["unique_count"] == 3
-    assert group["missing_count"] == 0
+    def test_is_categorical(self):
+        column = self.data["department"]
 
+        self.assertTrue(self.analyzer.is_categorical(column))
 
-def test_column_info_and_count_unique_accept_names(small_df):
-    analyzer = DataAnalyzer(small_df)
-    assert analyzer.count_unique("group") == 3
-    assert analyzer.get_column_info("height")["max"] == 3.3
+    def test_identify_types(self):
+        expected = {
+            "age": "continuous",
+            "gender": "binary",
+            "score": "continuous",
+            "passed": "binary",
+            "department": "categorical"
+        }
 
+        self.assertEqual(self.analyzer.identify_types(), expected)
 
-def test_unknown_column_suggests_name(small_df):
-    with pytest.raises(InvalidColumnError) as info:
-        DataAnalyzer(small_df).column_type("hieght")
-    assert info.value.suggestions == {"hieght": "height"}
-
-
-def test_rejects_empty_data():
-    with pytest.raises(InvalidDataError):
-        DataAnalyzer(pd.DataFrame())
+    

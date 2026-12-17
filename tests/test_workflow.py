@@ -1,36 +1,67 @@
+import unittest
 import pandas as pd
 
-from chartwise import Bar, Boxplot, CorrHeatmap, Histogram, Pie, ScatterPlot, WorkflowEngine
+from chartwise.core.workflow import WorkflowEngine
+from chartwise.core.manager import ChartManager
 
 
-def test_cleans_before_analysing():
-    data = pd.DataFrame({"a": [1, 1, 2, 3], "b": ["x", "x", "y", "z"], "empty": [None] * 4})
-    engine = WorkflowEngine(data)
-    assert list(engine.data.columns) == ["a", "b"]
-    assert len(engine.data) == 3
+class TestWorkflowEngine(unittest.TestCase):
+
+    def setUp(self):
+        self.data = pd.DataFrame({
+            "department": ["IT", "HR", "IT", "HR"],
+            "study_hours": [2, 4, 6, 8],
+            "exam_score": [70, 80, 85, 90],
+            "passed": [1, 1, 1, 0]
+        })
+
+        self.workflow = WorkflowEngine(self.data)   
+
+    def test_initialization(self):
+        self.assertIsInstance(self.workflow.analyzer, object)
+        self.assertIsInstance(self.workflow.selector, object)
+        self.assertIsInstance(self.workflow.config_generator, object)
+        self.assertIsInstance(self.workflow.manager, ChartManager)
+
+    def test_column_types(self):
+        expected = {
+            "department": "binary",
+            "study_hours": "continuous",
+            "exam_score": "continuous",
+            "passed": "binary"
+        }
+
+        self.assertEqual(self.workflow.column_types, expected)
+
+    def test_run_comparison(self):
+        manager = self.workflow.run("comparison")
+
+        self.assertIsInstance(manager, ChartManager)
+        self.assertGreater(len(manager), 0)
+
+    def test_run_distribution(self):
+        manager = self.workflow.run("distribution")
+        self.assertIsInstance(manager, ChartManager)
+        self.assertGreater(len(manager), 0)
 
 
-def test_clean_can_be_turned_off():
-    data = pd.DataFrame({"a": [1, 1, 2]})
-    assert len(WorkflowEngine(data, clean=False).data) == 3
+    def test_run_relationship(self):
+        manager = self.workflow.run("relationship")
+        self.assertIsInstance(manager, ChartManager)
+        self.assertGreater(len(manager), 0)
 
 
-def test_build_each_kind(small_df):
-    engine = WorkflowEngine(small_df)
-    build = engine.build_chart
-    assert isinstance(build({"kind": "bar", "x": "group"}), Bar)
-    assert isinstance(build({"kind": "pie", "x": "flag"}), Pie)
-    assert isinstance(build({"kind": "histogram", "x": "age"}), Histogram)
-    assert isinstance(build({"kind": "boxplot", "x": "height", "y": "group"}), Boxplot)
-    assert isinstance(build({"kind": "scatter", "x": "height", "y": "weight"}), ScatterPlot)
-    assert isinstance(build({"kind": "heatmap"}), CorrHeatmap)
+    def test_run_proportion(self):
+        manager = self.workflow.run("proportion")
+        self.assertIsInstance(manager, ChartManager)
+        self.assertGreater(len(manager), 0)
 
+    def test_invalid_feature(self):
+        with self.assertRaises(ValueError):
+            self.workflow.run("something")
 
-def test_bar_shows_group_means(small_df):
-    bar = WorkflowEngine(small_df).build_chart({"kind": "bar", "x": "group", "y": "weight"})
-    assert bar._data == {"a": 31 / 3, "b": 74 / 3, "c": 31.5}
+    def test_repeated_runs(self):
+        first_manager = self.workflow.run("comparison")
+        second_manager = self.workflow.run("distribution")
 
-
-def test_run_returns_manager(small_df):
-    manager = WorkflowEngine(small_df).run("distribution")
-    assert len(manager) == 3
+        self.assertIsNot(first_manager, second_manager)

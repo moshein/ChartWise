@@ -5,8 +5,6 @@
 ## - Checking whether two datasets have equal lengths.
 ## - Validating chart titles or configuration values.
 
-## MAIN PURPOSE: handle all errors in the library (not just raise errors)
-## use try-except function hekhek (not sure askdjfh)
 
 from numbers import Real
 
@@ -48,40 +46,6 @@ def validate_columns(data, columns):
 
     return True
 
-def is_empty(data):
-    """
-    Check whether a dataset or input is empty.
-    """
-    if data is None:
-        return True
-
-    if isinstance(data, pd.DataFrame):
-        return data.empty
-
-    if isinstance(data, (list, tuple, dict, str)):
-        return len(data) == 0
-
-    return False
-
-
-def is_numeric(series):
-    """
-    Check whether a pandas Series contains numerical data.
-    """
-    return pd.api.types.is_numeric_dtype(series)
-
-
-def is_categorical(series):
-    """
-    Check whether a pandas Series contains categorical data.
-    """
-    return (
-        pd.api.types.is_object_dtype(series)
-        or isinstance(series.dtype, pd.CategoricalDtype)
-        or pd.api.types.is_bool_dtype(series)
-    )
-
-
 def get_unique_count(series):
     """
     Return the number of unique non-missing values.
@@ -94,19 +58,6 @@ def get_missing_count(series):
     Return the number of missing values.
     """
     return series.isna().sum()
-
-
-def get_complete_cases(data, columns):
-    """
-    Return rows with no missing values in selected columns.
-    """
-    validate_columns(data, columns)
-
-    if isinstance(columns, str):
-        columns = [columns]
-
-    return data.dropna(subset=columns).copy()
-
 
 def check_not_empty(values, name="data"):
     """
